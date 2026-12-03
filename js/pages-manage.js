@@ -144,7 +144,7 @@
   }
   US.pages.staff = { title: 'Staff', render(el) {
     const biz = store.currentBusiness(), staff = store.list('staff', { businessId: biz.id }), me = store.currentUser();
-    const days = s => US.DOW_ORDER.filter(d => s.workingHours[d].open).map(d => US.DOW[d].slice(0, 3)).join(', ') || 'No working days';
+    const days = s => US.DOW_ORDER.filter(d => s.workingHours[d].open).map(d => US.dayName(d).slice(0, 3)).join(', ') || 'No working days';
     el.innerHTML = `<div class="pagehead"><div><h1>Staff</h1><p>${staff.filter(s => s.status === 'active').length} active of ${staff.length}. A staff member can offer many services; a service can be offered by many staff.</p></div><button class="btn primary" data-act="new">${icon('plus', 16)} Add staff member</button></div>
       <div class="staff-grid">${staff.map(s => { const svcs = store.list('services', { businessId: biz.id }).filter(x => !x.deleted && s.serviceIds.includes(x.id)); const todayN = store.list('appointments', { staffId: s.id, date: D.today() }).filter(a => a.status !== 'cancelled').length;
         return `<article class="staff-card" style="${s.status !== 'active' ? 'opacity:.7' : ''}"><div class="top">${ui.avatar(s, 'lg')}<div style="flex:1;min-width:0"><h3>${esc(US.fullName(s))}</h3><p class="small muted">${esc(s.jobTitle || '—')}</p></div></div>

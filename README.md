@@ -8,4 +8,6 @@ Universal appointment-booking platform (frontend prototype). Runs entirely in th
 - Platform admin: `admin@unitstellar.example` / `admin1234`
 - Public booking pages: e.g. `#book-lumiere-beauty-studio`
 
+Switch between **English** and **Ελληνικά** with the EN / ΕΛ toggle (sidebar, login page or booking page).
+
 Each visitor's changes are saved in their own browser. Use **Reset demo data** to start over.

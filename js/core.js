@@ -26,7 +26,7 @@ window.US = window.US || {};
     startOfMonth(s) { return s.slice(0, 8) + '01'; },
     endOfMonth(s) { const d = D.parse(s); return D.iso(new Date(d.getFullYear(), d.getMonth() + 1, 0)); },
     range(a, b) { const out = []; for (let c = a; c <= b; c = D.add(c, 1)) out.push(c); return out; },
-    fmt(s, o) { return D.parse(s).toLocaleDateString('en-GB', o || { weekday: 'short', day: 'numeric', month: 'short' }); },
+    fmt(s, o) { return D.parse(s).toLocaleDateString(US.locale ? US.locale() : 'en-GB', o || { weekday: 'short', day: 'numeric', month: 'short' }); },
     long(s) { return D.fmt(s, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); },
     month(s) { return D.fmt(s, { month: 'long', year: 'numeric' }); },
     nowMin() { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); },
@@ -34,7 +34,7 @@ window.US = window.US || {};
     nowDT() { const n = new Date(); return D.iso(n) + 'T' + pad(n.getHours()) + ':' + pad(n.getMinutes()); },
     addHoursDT(h) { const n = new Date(Date.now() + h * 36e5); return D.iso(n) + 'T' + pad(n.getHours()) + ':' + pad(n.getMinutes()); },
     stamp() { return new Date().toISOString(); },
-    fromStamp(s) { return new Date(s).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+    fromStamp(s) { return new Date(s).toLocaleString(US.locale ? US.locale() : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
   };
   const DOW = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   const DOW_ORDER = [1, 2, 3, 4, 5, 6, 0];
@@ -47,7 +47,7 @@ window.US = window.US || {};
   };
 
   const money = (v, cur) => {
-    try { return new Intl.NumberFormat('en-IE', { style: 'currency', currency: cur || 'EUR', maximumFractionDigits: v % 1 ? 2 : 0 }).format(v || 0); }
+    try { return new Intl.NumberFormat(US.locale && US.locale() === 'el-GR' ? 'el-GR' : 'en-IE', { style: 'currency', currency: cur || 'EUR', maximumFractionDigits: v % 1 ? 2 : 0 }).format(v || 0); }
     catch (e) { return (cur || '') + ' ' + Number(v || 0).toFixed(2); }
   };
 

@@ -53,7 +53,7 @@
     const app = $('#app');
     const page = US.pages[name];
     if (!page) { app.innerHTML = `<div class="boot">Page not found. <a href="#dashboard">Go to dashboard</a></div>`; return; }
-    if (page.bare) { app.innerHTML = '<div class="bare"></div>'; document.title = (page.title || 'Unit Stellar'); page.render(app.firstChild, params || {}); return; }
+    if (page.bare) { app.innerHTML = '<div class="bare"></div>'; document.title = (page.title || 'Unit Stellar'); page.render(app.firstChild, params || {}); document.title = US.t(document.title); return; }
     const biz = store.currentBusiness(), user = store.currentUser();
     const navItem = NAV.find(n => n[0] === name);
     document.title = (navItem ? navItem[1] : page.title) + ' · ' + biz.name;
@@ -64,7 +64,7 @@
         <button class="bizpick" data-act="switch-biz" aria-label="Switch demo business">${ui.avatar({ name: biz.name, color: biz.page.brandColor, logo: biz.logo }, 'sq')}
           <span style="flex:1;min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(biz.name)}</b><small>${esc(biz.category)} · switch</small></span></button>
         <ul class="nav">${NAV.map((n, i) => (i === 7 || i === 9 ? '<li class="nav-sep" role="separator"></li>' : '') + (can('view:' + n[0]) ? `<li><a href="#${n[0]}" ${n[0] === name ? 'aria-current="page"' : ''}>${icon(n[2])}<span>${n[1]}</span></a></li>` : '')).join('')}</ul>
-        <div class="side-foot">
+        <div class="side-foot">${ui.langSwitch('dark')}
           <div class="userchip">${ui.avatar(Object.assign({}, user, { color: '#444' }))}<span style="min-width:0"><b style="display:block">${esc(US.fullName(user))}</b><small>${esc(roleLabel(user.role))}</small></span></div>
           <button class="btn sm" data-act="logout">${icon('logout', 16)} Log out</button>
         </div>
@@ -72,7 +72,7 @@
       <div class="scrim" data-act="nav-close"></div>
       <div class="main">
         <div class="topbar"><button class="btn ghost icon" data-act="nav-open" aria-label="Open menu">${icon('menu')}</button><span class="title">${esc(navItem ? navItem[1] : '')}</span>
-          <a class="btn sm" href="#book-${esc(biz.slug)}">View booking page</a></div>
+          ${ui.langSwitch()}<a class="btn sm" href="#book-${esc(biz.slug)}">Booking page</a></div>
         ${store.session.impersonatedBy ? `<div class="imp-bar"><span>Platform admin view of <b>${esc(biz.name)}</b>${biz.accountStatus === 'suspended' ? ' · account suspended' : ''}</span><button class="btn sm" data-act="back-admin">← Back to admin console</button></div>` : ''}
         <div class="demo-bar"><span><b style="color:var(--ink)">Prototype</b> · fictional data saved in this browser${store.memoryOnly ? ' (storage blocked: changes last until reload)' : ''}</span>
           <label class="row" style="gap:6px;margin-left:auto">View as <select data-act="view-as" aria-label="View as user">${demoUsers.map(u => `<option value="${u.id}" ${u.id === user.id ? 'selected' : ''}>${esc(US.fullName(u))} (${roleLabel(u.role)})</option>`).join('')}</select></label>
@@ -81,6 +81,7 @@
       </div></div>`;
     const el = $('#page');
     try { page.render(el, params || {}); } catch (e) { console.error(e); el.innerHTML = ui.empty('Something went wrong', e.message); }
+    document.title = US.t(document.title);
   }
   const roleLabel = r => ({ owner: 'Business owner', admin: 'Administrator', staff: 'Staff member' }[r] || r);
 
@@ -117,7 +118,8 @@
 
   US.app = {
     start() {
-      store.init(); bindShell();
+      store.init(); bindShell(); US.i18n.watch();
+      document.addEventListener('click', e => { const b = e.target.closest('[data-lang]'); if (b) US.i18n.set(b.dataset.lang); });
       store.subscribe(ch => { if (ch.col !== 'session') rerender(); });
       window.addEventListener('hashchange', () => { navOpen = false; if (suppress) { suppress = false; return; } route(); window.scrollTo(0, 0); });
       route();

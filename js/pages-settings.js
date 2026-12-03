@@ -125,7 +125,7 @@
     }
     if (bst.tab === 'hours') {
       const blocks = store.list('blocked', { businessId: biz.id }).filter(x => x.end >= D.nowDT());
-      b.innerHTML = `<section class="section"><h2>Operating hours</h2><table class="tbl" style="max-width:480px"><tbody>${US.DOW_ORDER.map(d => { const h = biz.openingHours[d]; return `<tr><td>${US.DOW[d]}</td><td class="num">${h.open ? `${h.start}–${h.end}${h.breaks.length ? ` <span class="small muted">· ${h.breaks.length} break</span>` : ''}` : '<span class="muted">Closed</span>'}</td></tr>`; }).join('')}</tbody></table>
+      b.innerHTML = `<section class="section"><h2>Operating hours</h2><table class="tbl" style="max-width:480px"><tbody>${US.DOW_ORDER.map(d => { const h = biz.openingHours[d]; return `<tr><td>${US.dayName(d)}</td><td class="num">${h.open ? `${h.start}–${h.end}${h.breaks.length ? ` <span class="small muted">· ${h.breaks.length} break</span>` : ''}` : '<span class="muted">Closed</span>'}</td></tr>`; }).join('')}</tbody></table>
         <div class="row" style="margin-top:16px"><a class="btn primary" href="#availability" data-av="business">Edit hours and breaks</a><a class="btn" href="#availability" data-av="blocked">Holidays and closures (${blocks.length} upcoming)</a></div></section>`;
       on(b, 'click', '[data-av]', (e, t) => { if (US.availabilityState) US.availabilityState.tab = t.dataset.av; });
     }
@@ -175,7 +175,7 @@
       b.innerHTML = `<section class="section"><h2>Your account</h2><p class="muted">Plan: <b>${esc((store.list('plans').find(p => p.id === biz.plan) || { name: 'Free pilot' }).name)}</b>. Profile, password and preferences live in Account settings.</p><a class="btn primary" style="margin-top:14px" href="#account">Open account settings</a></section>
         <section class="section" style="margin-top:28px"><h2>Contact Unit Stellar support</h2>
           <form id="supf" class="stack-md" novalidate>${field({ name: 'subject', label: 'Subject', required: true })}${field({ name: 'message', label: 'How can we help?', type: 'textarea', required: true })}<div><button class="btn">Send request</button></div></form>
-          ${tickets.length ? `<h3 style="margin:22px 0 8px">Your requests</h3><ul class="mini-list">${tickets.map(r => `<li style="display:block"><div class="row between"><b>${esc(r.subject)}</b>${ui.badge(r.status === 'resolved' ? 'Resolved' : r.status === 'pending' ? 'Answered' : 'Open', r.status === 'resolved' ? 'b-completed' : r.status === 'pending' ? 'b-confirmed' : 'b-pending')}</div>
+          ${tickets.length ? `<h3 style="margin:22px 0 8px">Your requests</h3><ul class="mini-list">${tickets.map(r => `<li style="display:block"><div class="row between"><b>${esc(r.subject)}</b>${ui.badge(r.status === 'resolved' ? 'Resolved' : r.status === 'pending' ? 'Answered' : 'Awaiting reply', r.status === 'resolved' ? 'b-completed' : r.status === 'pending' ? 'b-confirmed' : 'b-pending')}</div>
             ${(r.replies || []).filter(x => x.from === 'admin').map(x => `<p class="small" style="margin-top:6px;padding-left:10px;border-left:3px solid var(--red)"><b>Unit Stellar:</b> ${esc(x.text)}</p>`).join('')}</li>`).join('')}</ul>` : ''}</section>
         <section class="section" style="margin-top:28px"><h2>Demo data</h2><p class="muted">Restore the three example businesses and all their appointments.</p><button class="btn danger" style="margin-top:14px" data-act="reset">Reset demo data</button></section>`;
       on(b, 'click', '[data-act="reset"]', () => document.querySelector('.demo-bar [data-act="reset"]').click());

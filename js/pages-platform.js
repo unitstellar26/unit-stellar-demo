@@ -7,7 +7,7 @@
   const planOf = id => store.list('plans').find(p => p.id === id) || { id, name: id, price: 0 };
   const owner = b => store.list('users').find(u => u.businessId === b.id && u.role === 'owner');
   const acctBadge = b => b.accountStatus === 'suspended' ? ui.badge('Suspended', 'b-noshow') : b.onboarded === false ? ui.badge('Onboarding', 'b-pending') : ui.badge('Active', 'b-active');
-  const bizBadge = b => ui.badge({ active: 'Open', unavailable: 'Paused', closed: 'Closed' }[b.status] || b.status, 'b-' + b.status);
+  const bizBadge = b => ui.badge({ active: 'Taking bookings', unavailable: 'Paused', closed: 'Closed' }[b.status] || b.status, 'b-' + b.status);
   const logo = b => ui.avatar({ name: b.name, color: b.page.brandColor, logo: b.logo }, 'sq');
 
   function metrics(b) {
@@ -33,10 +33,10 @@
       <aside class="side" aria-label="Admin navigation"><a class="logo" href="#platform"><span class="mark" aria-hidden="true">✦</span>Unit Stellar</a>
         <div class="admin-tag">Platform admin</div>
         <ul class="nav">${nav.map(([h, l, i]) => `<li><a href="#${h}" ${h === active ? 'aria-current="page"' : ''}>${icon(i)}<span>${l}</span>${h === 'platform-support' && open ? `<span class="navcount">${open}</span>` : ''}</a></li>`).join('')}</ul>
-        <div class="side-foot"><div class="userchip"><span class="avatar" style="background:var(--red)">✦</span><span><b style="display:block">${esc(US.fullName(admin))}</b><small>Super administrator</small></span></div>
+        <div class="side-foot">${ui.langSwitch('dark')}<div class="userchip"><span class="avatar" style="background:var(--red)">✦</span><span><b style="display:block">${esc(US.fullName(admin))}</b><small>Super administrator</small></span></div>
           <button class="btn sm" data-act="alogout">${icon('logout', 16)} Log out</button></div></aside>
       <div class="scrim" data-act="anav-close"></div>
-      <div class="main"><div class="topbar"><button class="btn ghost icon" data-act="anav-open" aria-label="Open menu">${icon('menu')}</button><span class="title">Platform admin</span></div>
+      <div class="main"><div class="topbar"><button class="btn ghost icon" data-act="anav-open" aria-label="Open menu">${icon('menu')}</button><span class="title">Platform admin</span>${ui.langSwitch()}</div>
         <div class="demo-bar"><span><b style="color:var(--ink)">Prototype</b> · Unit Stellar internal console · fictional data</span></div>
         <main class="content" id="apage">${inner}</main></div></div>`;
     on(app, 'click', '[data-act="alogout"]', () => { store.clearSession(); ui.toast('Logged out of the admin console'); US.app.go('login'); });
@@ -59,7 +59,7 @@
     const cats = US.CATEGORIES.map(c => ({ l: c, v: all.filter(b => b.category === c).length })).filter(x => x.v).sort((a, b) => b.v - a.v);
     const top = all.slice().sort((a, b) => m[b.id].last30 - m[a.id].last30).slice(0, 6);
     const attention = [
-      ...store.list('supportRequests').filter(r => r.status === 'open').map(r => { const b = store.get('businesses', r.businessId); return { t: `Support: ${r.subject}`, s: b ? b.name : '', act: `data-ticket="${r.id}"`, badge: r.priority === 'high' ? ui.badge('High', 'b-noshow') : ui.badge('Open', 'b-pending') }; }),
+      ...store.list('supportRequests').filter(r => r.status === 'open').map(r => { const b = store.get('businesses', r.businessId); return { t: `Support: ${r.subject}`, s: b ? b.name : '', act: `data-ticket="${r.id}"`, badge: r.priority === 'high' ? ui.badge('High', 'b-noshow') : ui.badge('Awaiting reply', 'b-pending') }; }),
       ...all.filter(b => b.accountStatus === 'suspended').map(b => ({ t: `${b.name} is suspended`, s: b.suspendedReason || 'No reason recorded', act: `data-biz="${b.id}"`, badge: ui.badge('Suspended', 'b-noshow') })),
       ...all.filter(b => b.onboarded === false).map(b => ({ t: `${b.name} has not finished setup`, s: `Joined ${ago(b.createdAt)}`, act: `data-biz="${b.id}"`, badge: ui.badge('Onboarding', 'b-pending') }))
     ];
@@ -129,7 +129,7 @@
         <dl class="dl"><dt>Setup</dt><dd>${b.onboarded === false ? `Onboarding step ${(b.onboardingStep || 0) + 1} of 6` : 'Complete'}</dd><dt>Staff</dt><dd>${m.staff} active · ${esc(staff.map(s => s.firstName).join(', '))}</dd><dt>Services</dt><dd>${m.services}</dd>
           <dt>Online booking</dt><dd>${b.page.onlineBooking ? 'On' : 'Off'} · ${m.last30 ? Math.round(m.online / m.last30 * 100) : 0}% of recent bookings online</dd><dt>Time zone</dt><dd>${esc(b.timezone)} · ${esc(b.currency)}</dd></dl></div>
       <div class="grid2" style="margin-top:20px">${field({ name: 'plan', label: 'Subscription plan', type: 'select', value: b.plan, options: store.list('plans').map(p => [p.id, `${p.name} · ${US.money(p.price, 'EUR')}/month`]) })}<div class="field"><span class="lbl">&nbsp;</span><span class="hint">Plan changes are recorded only; no billing runs in the prototype.</span></div></div>
-      <h3 style="margin:22px 0 8px">Support requests</h3>${tickets.length ? `<ul class="mini-list">${tickets.map(r => `<li><span><b>${esc(r.subject)}</b><br><span class="small muted">${esc(ago(r.createdAt))}</span></span><span class="row">${ui.badge(r.status === 'resolved' ? 'Resolved' : r.status === 'pending' ? 'Waiting on business' : 'Open', r.status === 'resolved' ? 'b-completed' : 'b-pending')}<button class="btn sm" data-ticket="${r.id}">Open</button></span></li>`).join('')}</ul>` : '<p class="small muted">None</p>'}`,
+      <h3 style="margin:22px 0 8px">Support requests</h3>${tickets.length ? `<ul class="mini-list">${tickets.map(r => `<li><span><b>${esc(r.subject)}</b><br><span class="small muted">${esc(ago(r.createdAt))}</span></span><span class="row">${ui.badge(r.status === 'resolved' ? 'Resolved' : r.status === 'pending' ? 'Waiting on business' : 'Awaiting reply', r.status === 'resolved' ? 'b-completed' : 'b-pending')}<button class="btn sm" data-ticket="${r.id}">Open</button></span></li>`).join('')}</ul>` : '<p class="small muted">None</p>'}`,
       footer: `<div class="left"><a class="btn" href="#book-${esc(b.slug)}" data-close>${icon('ext', 15)} Public page</a><button class="btn" data-act="imp">Open dashboard as owner</button></div>
         ${b.accountStatus === 'suspended' ? '<button class="btn primary" data-act="reactivate">Reactivate account</button>' : '<button class="btn danger" data-act="suspend">Suspend account</button>'}`,
       onMount(el) {
@@ -175,11 +175,11 @@
   US.pages['platform-support'] = { bare: true, title: 'Support · Unit Stellar admin', render(app) {
     const list = store.list('supportRequests').filter(r => sf.status === 'all' || (sf.status === 'unresolved' ? r.status !== 'resolved' : r.status === sf.status)).sort((a, b) => b.createdAt > a.createdAt ? 1 : -1);
     const el = shell(app, 'platform-support', `<div class="pagehead"><div><h1>Support requests</h1><p>Messages businesses send from Business settings → Account.</p></div></div>
-      <div class="filters"><div class="seg" role="group" aria-label="Status">${[['unresolved', 'Unresolved'], ['open', 'Open'], ['pending', 'Waiting on business'], ['resolved', 'Resolved'], ['all', 'All']].map(([k, l]) => `<button data-s="${k}" aria-pressed="${sf.status === k}">${l}</button>`).join('')}</div></div>
+      <div class="filters"><div class="seg" role="group" aria-label="Status">${[['unresolved', 'Unresolved'], ['open', 'Awaiting reply'], ['pending', 'Waiting on business'], ['resolved', 'Resolved'], ['all', 'All']].map(([k, l]) => `<button data-s="${k}" aria-pressed="${sf.status === k}">${l}</button>`).join('')}</div></div>
       ${list.length ? `<div class="tbl-wrap"><table class="tbl stack"><thead><tr><th>Request</th><th>Business</th><th>Priority</th><th>Received</th><th>Status</th></tr></thead><tbody>${list.map(r => { const b = store.get('businesses', r.businessId);
         return `<tr class="click" data-ticket="${r.id}" tabindex="0"><td class="first"><b>${esc(r.subject)}</b><br><span class="small muted">${esc(r.message.slice(0, 80))}${r.message.length > 80 ? '…' : ''}</span></td><td data-l="Business">${esc(b ? b.name : 'Deleted business')}</td>
           <td data-l="Priority">${r.priority === 'high' ? ui.badge('High', 'b-noshow') : esc(r.priority[0].toUpperCase() + r.priority.slice(1))}</td><td data-l="Received" class="nowrap">${esc(ago(r.createdAt))}</td>
-          <td data-l="Status">${ui.badge(r.status === 'resolved' ? 'Resolved' : r.status === 'pending' ? 'Waiting on business' : 'Open', r.status === 'resolved' ? 'b-completed' : r.status === 'pending' ? 'b-confirmed' : 'b-pending')}</td></tr>`; }).join('')}</tbody></table></div>`
+          <td data-l="Status">${ui.badge(r.status === 'resolved' ? 'Resolved' : r.status === 'pending' ? 'Waiting on business' : 'Awaiting reply', r.status === 'resolved' ? 'b-completed' : r.status === 'pending' ? 'b-confirmed' : 'b-pending')}</td></tr>`; }).join('')}</tbody></table></div>`
         : ui.empty('Nothing here', 'No requests with this status.')}`);
     on(el, 'click', '[data-s]', (e, t) => { sf.status = t.dataset.s; US.app.refresh(); });
     on(el, 'click', '[data-ticket]', (e, t) => ticket(t.dataset.ticket));
@@ -191,7 +191,7 @@
       <div class="card flat"><p style="white-space:pre-wrap">${esc(r.message)}</p></div>
       ${(r.replies || []).map(x => `<div class="card" style="margin-top:10px;${x.from === 'admin' ? 'border-left:4px solid var(--red)' : ''}"><p class="small muted">${x.from === 'admin' ? 'Unit Stellar support' : esc(b ? b.name : 'Business')} · ${esc(D.fromStamp(x.at))}</p><p style="margin-top:6px;white-space:pre-wrap">${esc(x.text)}</p></div>`).join('')}
       <div class="field" style="margin-top:16px"><label for="rep">Reply</label><textarea class="input" id="rep" placeholder="Write a reply to the business (shown in their settings; no email is sent)"></textarea></div>
-      <div class="grid2" style="margin-top:12px">${field({ name: 'st', label: 'Status', type: 'select', value: r.status, options: [['open', 'Open'], ['pending', 'Waiting on business'], ['resolved', 'Resolved']] })}${field({ name: 'pr', label: 'Priority', type: 'select', value: r.priority, options: [['low', 'Low'], ['normal', 'Normal'], ['high', 'High']] })}</div>`,
+      <div class="grid2" style="margin-top:12px">${field({ name: 'st', label: 'Status', type: 'select', value: r.status, options: [['open', 'Awaiting reply'], ['pending', 'Waiting on business'], ['resolved', 'Resolved']] })}${field({ name: 'pr', label: 'Priority', type: 'select', value: r.priority, options: [['low', 'Low'], ['normal', 'Normal'], ['high', 'High']] })}</div>`,
       footer: `<div class="left">${b ? `<button class="btn" data-biz="${b.id}">View business</button>` : ''}</div><button class="btn" data-close>Close</button><button class="btn primary" data-save>Save</button>`,
       onMount(el) {
         on(el, 'click', '[data-biz]', (e, t) => { m.close(); detail(t.dataset.biz); });

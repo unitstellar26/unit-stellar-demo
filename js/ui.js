@@ -127,8 +127,8 @@
     const state = US.clone(initial);
     const render = () => {
       container.innerHTML = `<div class="hours">${US.DOW_ORDER.map(d => { const h = state[d]; return `<div class="hrow" data-day="${d}">
-        <div>${toggle('open', US.DOW[d], h.open, `data-h="open" aria-label="${US.DOW[d]} open"`)}</div>
-        <div class="times">${h.open ? `<div class="trange"><input type="time" class="input" data-h="start" value="${h.start}" aria-label="${US.DOW[d]} opening time"><span>to</span><input type="time" class="input" data-h="end" value="${h.end}" aria-label="${US.DOW[d]} closing time">
+        <div>${toggle('open', US.dayName(d), h.open, `data-h="open" aria-label="${US.dayName(d)} open"`)}</div>
+        <div class="times">${h.open ? `<div class="trange"><input type="time" class="input" data-h="start" value="${h.start}" aria-label="${US.dayName(d)} opening time"><span>to</span><input type="time" class="input" data-h="end" value="${h.end}" aria-label="${US.dayName(d)} closing time">
           <button type="button" class="btn sm ghost" data-h="addbreak">${icon('plus', 14)} Break</button>${opts.copy !== false && d === 1 ? `<button type="button" class="btn sm ghost" data-h="copy">Copy to all open days</button>` : ''}</div>
           ${h.breaks.map((b, i) => `<div class="trange" data-b="${i}"><span class="lbl2">Break</span><input type="time" class="input" data-h="bstart" value="${b.start}" aria-label="Break start"><span>to</span><input type="time" class="input" data-h="bend" value="${b.end}" aria-label="Break end">
             <input class="input" style="width:140px;min-height:38px" data-h="blabel" value="${esc(b.label)}" aria-label="Break label"><button type="button" class="btn sm ghost icon" data-h="delbreak" aria-label="Remove break">${icon('x', 14)}</button></div>`).join('')}`
@@ -155,8 +155,8 @@
       get: () => US.clone(state),
       validate() {
         for (const d of Object.keys(state)) { const h = state[d]; if (!h.open) continue;
-          if (h.start >= h.end) return `${US.DOW[d]}: closing time must be after opening time.`;
-          for (const b of h.breaks) if (b.start >= b.end || b.start < h.start || b.end > h.end) return `${US.DOW[d]}: breaks must sit inside working hours.`; }
+          if (h.start >= h.end) return `${US.dayName(d)}: closing time must be after opening time.`;
+          for (const b of h.breaks) if (b.start >= b.end || b.start < h.start || b.end > h.end) return `${US.dayName(d)}: breaks must sit inside working hours.`; }
         return null;
       }
     };
@@ -217,5 +217,6 @@
     document.body.appendChild(box); setTimeout(() => box.remove(), 4200);
   }
 
-  US.ui = { $, $$, on, icon, catIcon, catKind, hashColor, mascot, confetti, FUN, statusBadge, badge, avatar, field, toggle, check, formData, showErrors, requireFields, modal, confirm: confirmDialog, toast, empty, hoursEditor, readImage, copyText };
+  const langSwitch = (cls = '') => { const l = US.i18n ? US.i18n.lang : 'en'; return `<div class="langsw ${cls}" role="group" aria-label="Language / Γλώσσα" data-notr><button type="button" data-lang="en" aria-pressed="${l === 'en'}" title="English">EN</button><button type="button" data-lang="el" aria-pressed="${l === 'el'}" title="Ελληνικά">ΕΛ</button></div>`; };
+  US.ui = { $, $$, on, icon, langSwitch, catIcon, catKind, hashColor, mascot, confetti, FUN, statusBadge, badge, avatar, field, toggle, check, formData, showErrors, requireFields, modal, confirm: confirmDialog, toast, empty, hoursEditor, readImage, copyText };
 })(window.US);

@@ -217,7 +217,7 @@
     } else if (cal.view === 'month') {
       title = D.month(d);
       const s0 = D.startOfWeek(D.startOfMonth(d)); const days = D.range(s0, D.add(s0, 41));
-      body = `<div class="month" role="grid">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(x => `<div class="dow">${x}</div>`).join('')}${days.map(x => {
+      body = `<div class="month" role="grid">${[0, 1, 2, 3, 4, 5, 6].map(i => `<div class="dow">${US.dowShort(i)}</div>`).join('')}${days.map(x => {
         const list = appts.filter(a => a.date === x).sort(US.by('startTime'));
         return `<button class="mcell ${x.slice(0, 7) !== d.slice(0, 7) ? 'out' : ''} ${x === D.today() ? 'today' : ''}" data-day="${x}" aria-label="${esc(D.long(x))}, ${list.length} appointments"><span class="dn">${D.parse(x).getDate()}</span>
           ${list.length ? `<span class="cnt">${list.length}</span>` : ''}${list.slice(0, 3).map(a => { const sf = store.get('staff', a.staffId), c = store.get('customers', a.customerId); return `<span class="mchip st-${a.status}" style="--c:${sf ? sf.color : '#555'}">${a.startTime} ${esc(c ? c.firstName : '')}</span>`; }).join('')}${list.length > 3 ? `<span class="mmore">+${list.length - 3} more</span>` : ''}</button>`; }).join('')}</div>`;

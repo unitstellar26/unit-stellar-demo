@@ -8,7 +8,7 @@
   const coverCss = b => { const c = b.page.cover || 'solid'; return c.startsWith('img:') ? `center/cover no-repeat url('${c.slice(4)}')` : (US.COVERS[c] || US.COVERS.solid)(b.page.brandColor); };
   const bookable = b => store.list('services', { businessId: b.id }).filter(s => !s.deleted && s.status === 'active' && s.onlineBookingEnabled && !(b.page.hiddenServiceIds || []).includes(s.id) && engine.providers(s.id).length);
   const logoHtml = b => `<div class="pub-logo" style="background:${esc(b.page.brandColor)}">${b.logo ? `<img src="${esc(b.logo)}" alt="${esc(b.name)} logo">` : esc(US.initials(b.name, b.name.split(' ')[1]))}</div>`;
-  const hoursTable = b => `<table class="pub-hours"><tbody>${US.DOW_ORDER.map(d => { const h = b.openingHours[d]; return `<tr class="${D.dow(D.today()) === d ? 'today' : ''}"><td>${US.DOW[d]}</td><td>${h.open ? `${h.start}–${h.end}` : 'Closed'}</td></tr>`; }).join('')}</tbody></table>`;
+  const hoursTable = b => `<table class="pub-hours"><tbody>${US.DOW_ORDER.map(d => { const h = b.openingHours[d]; return `<tr class="${D.dow(D.today()) === d ? 'today' : ''}"><td>${US.dayName(d)}</td><td>${h.open ? `${h.start}–${h.end}` : 'Closed'}</td></tr>`; }).join('')}</tbody></table>`;
   const ext = (url, label) => url ? `<a href="${esc(/^https?:/.test(url) ? url : 'https://' + url)}" target="_blank" rel="noopener">${esc(label)}</a>` : '';
 
   // Compact preview used inside the dashboard's booking-page settings
@@ -23,14 +23,14 @@
   function frame(app, b, inner) {
     const s = store.session, mine = s && s.businessId === b.id;
     app.innerHTML = `<div class="pub" style="--b:${esc(b.page.brandColor)}"><div class="pub-bar">${icon('globe', 15)} <code>booking.unitstellar.com/${esc(b.slug)}</code><span>· customer view (simulated URL)</span>
-      <span style="margin-left:auto" class="row">${mine ? `<a class="btn sm" href="#booking-page">Edit page</a><a class="btn sm" href="#dashboard">Back to dashboard</a>` : s ? '<a class="btn sm" href="#dashboard">Dashboard</a>' : '<a class="btn sm" href="#login">Business log in</a>'}</span></div>${inner}
+      <span style="margin-left:auto" class="row">${ui.langSwitch()}${mine ? `<a class="btn sm" href="#booking-page">Edit page</a><a class="btn sm" href="#dashboard">Back to dashboard</a>` : s ? '<a class="btn sm" href="#dashboard">Dashboard</a>' : '<a class="btn sm" href="#login">Business log in</a>'}</span></div>${inner}
       <footer class="pub-foot">Bookings powered by <b>✦ Unit Stellar</b> · fictional demo business</footer></div>`;
   }
 
   US.pages.public = { bare: true, title: 'Book online', render(app, params) {
     const b = store.businessBySlug(params.slug);
     if (!b) { app.innerHTML = `<div class="boot"><div style="text-align:center">${ui.mascot('sleepy', 110)}<h1 style="margin-top:12px">Booking page not found</h1><p class="muted" style="margin:10px 0 18px">booking.unitstellar.com/${esc(params.slug)} does not exist.</p><a class="btn" href="#login">Go to Unit Stellar</a></div></div>`; return; }
-    if (!pb || pb.slug !== b.slug) pb = { slug: b.slug, view: 'home' };
+    if (!pb || pb.slug !== b.slug) { pb = { slug: b.slug, view: 'home' }; US.i18n.suggest(b.language === 'Greek' ? 'el' : 'en'); }
     document.title = b.name + ' · Book online';
     ({ home: home, book: book, done: done, manage: manage })[pb.view](app, b);
   } };
@@ -97,7 +97,7 @@
       const sf = pb.staffId !== 'any' ? store.get('staff', pb.staffId) : null;
       body = `<h1 style="font-size:28px;margin-bottom:6px">Pick a date and time</h1><p class="muted" style="margin-bottom:16px">${esc(s.name)} · ${T.dur(s.duration)}${sf ? ' with ' + esc(sf.firstName) : ''} · times in ${esc(b.timezone)}</p>
         <div class="dt-wrap"><div class="dp"><div class="dp-h"><button class="btn icon sm" data-mon="-1" aria-label="Previous month" ${m0 <= D.startOfMonth(D.today()) ? 'disabled' : ''}>${icon('left', 16)}</button><b>${esc(D.month(m0))}</b><button class="btn icon sm" data-mon="1" aria-label="Next month" ${D.addMonths(m0, 1) > last ? 'disabled' : ''}>${icon('right', 16)}</button></div>
-          <div class="dp-g">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => `<span class="dw" aria-hidden="true">${x}</span>`).join('')}${days.map(d => {
+          <div class="dp-g">${[0, 1, 2, 3, 4, 5, 6].map(i => `<span class="dw" aria-hidden="true">${US.dowShort(i, 'narrow')}</span>`).join('')}${days.map(d => {
             if (d.slice(0, 7) !== m0.slice(0, 7)) return '<span></span>';
             const ok = d >= D.today() && d <= last && engine.slots({ serviceId: s.id, staffId: pb.staffId, date: d, customer: true }).length > 0;
             return `<button ${ok ? '' : 'disabled'} class="${ok ? 'av' : ''} ${d === pb.date ? 'sel' : ''} ${d === D.today() ? 'tod' : ''}" data-date="${d}" aria-label="${esc(D.long(d))}${ok ? '' : ', unavailable'}" aria-pressed="${d === pb.date}">${D.parse(d).getDate()}</button>`; }).join('')}</div>
@@ -195,7 +195,7 @@
       const slots = opt(pb.rdate);
       body = `<h1 style="font-size:28px;margin-bottom:6px">Choose a new time</h1><p class="muted" style="margin-bottom:16px">${esc(s.name)} · currently ${esc(D.fmt(a.date))} at ${a.startTime}</p>
         <div class="dt-wrap"><div class="dp"><div class="dp-h"><button class="btn icon sm" data-rmon="-1" aria-label="Previous month" ${m0 <= D.startOfMonth(D.today()) ? 'disabled' : ''}>${icon('left', 16)}</button><b>${esc(D.month(m0))}</b><button class="btn icon sm" data-rmon="1" aria-label="Next month" ${D.addMonths(m0, 1) > last ? 'disabled' : ''}>${icon('right', 16)}</button></div>
-        <div class="dp-g">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => `<span class="dw">${x}</span>`).join('')}${days.map(d => { if (d.slice(0, 7) !== m0.slice(0, 7)) return '<span></span>'; const ok = d >= D.today() && d <= last && opt(d).length > 0;
+        <div class="dp-g">${[0, 1, 2, 3, 4, 5, 6].map(i => `<span class="dw">${US.dowShort(i, 'narrow')}</span>`).join('')}${days.map(d => { if (d.slice(0, 7) !== m0.slice(0, 7)) return '<span></span>'; const ok = d >= D.today() && d <= last && opt(d).length > 0;
           return `<button ${ok ? '' : 'disabled'} class="${ok ? 'av' : ''} ${d === pb.rdate ? 'sel' : ''}" data-rdate="${d}" aria-label="${esc(D.long(d))}">${D.parse(d).getDate()}</button>`; }).join('')}</div></div>
         <div><h3 style="margin-bottom:10px">${esc(D.fmt(pb.rdate, { weekday: 'long', day: 'numeric', month: 'long' }))}</h3>${slots.length ? `<div class="slots">${slots.map(x => `<button data-rtime="${x.time}">${x.time}</button>`).join('')}</div>` : '<p class="muted">No free times.</p>'}</div></div>
         <div class="row" style="margin-top:20px"><button class="btn" data-act="mback">Back</button></div>`;

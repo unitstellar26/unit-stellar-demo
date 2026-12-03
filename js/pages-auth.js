@@ -27,7 +27,7 @@
   function authFrame(app, inner) {
     app.innerHTML = `<div class="auth"><section class="auth-art"><a class="logo" href="#login" style="padding:0"><span class="mark" aria-hidden="true">✦</span>Unit Stellar</a>
       <div class="art-mascot">${ui.mascot('happy', 120)}</div><h1>One platform. Every service. Every appointment.</h1><p>Services, staff, availability, appointments and customers for salons, garages, clinics, studios and tutors — in one place, with a booking page your customers will actually use.</p>${boardRows()}</section>
-      <section class="auth-form"><div class="box">${inner}</div></section></div>`;
+      <section class="auth-form"><div class="box"><div class="row" style="justify-content:flex-end;margin-bottom:18px">${ui.langSwitch()}</div>${inner}</div></section></div>`;
   }
 
   US.pages.login = { bare: true, title: 'Log in · Unit Stellar', render(app) {
@@ -124,7 +124,7 @@
     const biz = store.currentBusiness(); if (!biz) return US.app.go('login');
     const step = Math.min(biz.onboardingStep || 0, 5);
     app.innerHTML = `<div class="onb"><div class="row between"><a class="logo" href="#onboarding" style="color:var(--ink);padding:0"><span class="mark" aria-hidden="true">✦</span>Unit Stellar</a>
-      <button class="btn sm ghost" data-act="exit">Save and log out</button></div>
+      <span class="row">${ui.langSwitch()}<button class="btn sm ghost" data-act="exit">Save and log out</button></span></div>
       <ol class="steps" aria-label="Onboarding progress">${STEPS.map((s, i) => `<li class="${i < step ? 'done' : i === step ? 'cur' : ''}" ${i === step ? 'aria-current="step"' : ''}>Step ${i + 1}<span>${s}</span></li>`).join('')}</ol>
       <div id="ob"></div></div>`;
     on(app, 'click', '[data-act="exit"]', () => { store.clearSession(); US.app.go('login'); });
